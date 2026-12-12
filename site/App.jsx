@@ -1,0 +1,152 @@
+import { useState } from "react"
+import StickIt from "../src/index.jsx"
+import StickItPlayground from "../src/Playground.jsx"
+
+const FONT = "Handrawn, cursive"
+
+const DEMO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/><circle cx="420" cy="140" r="70" fill="#fff" opacity=".55"/></svg>')}`
+
+const props = [
+  ["title", "string", "none", "Heading written on the tape"],
+  ["icon", "node", "none", "Icon at the top of the note"],
+  ["children", "node", "none", "Text (wrapped in a paragraph) or any elements"],
+  ["footer", "node", "none", "Small content under the children"],
+  ["as", "string or component", '"div"', 'Root element, e.g. "form"'],
+  ["colors", "string[]", "6 pastel colors", "Palette the random color is picked from"],
+  ["color", "string", "random", "Force one color"],
+  ["tilt", "number", "random", "Force a rotation in degrees"],
+  ["width", "number or string", "256", "Width of the note"],
+  ["height", "number or string", "auto", "Fixed height, useful with valign"],
+  ["padding", "number or string", '"1.5rem"', "Space inside the note"],
+  ["radius", "number", "14", "Roundness of the corners"],
+  ["fold", "number", "28", "Size of the folded corner, 0 for none"],
+  ["align", "start | center | end", '"start"', "Horizontal alignment of the content"],
+  ["valign", "start | center | end", '"start"', "Vertical alignment of the content"],
+  ["textColor", "string", '"#171717"', "Text color"],
+  ["fontFamily", "string", "inherit", "Font for the heading and text"],
+  ["stroke", "string", '"#000"', "Border color"],
+  ["strokeWidth", "number", "2.5", "Border thickness"],
+  ["roughness", "number", "1.2", "How shaky the hand-drawn border is, 0 for clean"],
+  ["bowing", "number", "1", "How much the border lines bow"],
+  ["seed", "number", "7", "Keeps the hand-drawn shape the same between renders"],
+  ["tape / tapeColor", "boolean / string", "true / blue", "Show the tape when title is set, and its color"],
+  ["image", "string", "none", "Image source"],
+  ["imageMode", "inset | cover", '"inset"', "inset stays inside the rounded note, cover fills it"],
+  ["imageFit", "cover | contain", '"cover"', "How an inset image fits its box"],
+  ["imageHeight", "number or string", "140", "Height of an inset image"],
+  ["imageOverlay", "string", "rgba(0,0,0,0.3)", "Tint over a cover image so text stays readable"],
+  ["shadow", "boolean", "true", "Drop shadow"],
+]
+
+const samples = [
+  {
+    title: "A plain note",
+    text: "Centered text and rounder corners are one prop each.",
+    code: `<StickIt title="Hello" align="center" valign="center" height={240} radius={36}>\n  centered text\n</StickIt>`,
+    note: <StickIt title="Hello" align="center" valign="center" height={240} radius={36} tilt={-2} color="#cdeedb" fontFamily={FONT}>centered text</StickIt>,
+  },
+  {
+    title: "With an image",
+    text: "Keep the image inside the roundness, or let it cover the whole note.",
+    code: `<StickIt title="Trip" image="/trip.jpg" imageMode="cover" height={260} valign="end" textColor="#fff">\n  the image covers the note\n</StickIt>`,
+    note: <StickIt title="Trip" image={DEMO} imageMode="cover" height={260} valign="end" textColor="#fff" tilt={2} fontFamily={FONT}>the image covers the note</StickIt>,
+  },
+  {
+    title: "An authentication card",
+    text: "Render it as a form and drop in the field and button helpers.",
+    code: `<StickIt as="form" title="Log in" width={340} fold={0} radius={18} onSubmit={handleSubmit}>\n  <StickIt.Field label="Email" type="email" />\n  <StickIt.Field label="Password" type="password" />\n  <StickIt.Button type="submit">Log in</StickIt.Button>\n</StickIt>`,
+    note: (
+      <StickIt as="form" title="Log in" width={320} fold={0} radius={18} roughness={1.8} bowing={2} tilt={-1} color="#fff3b0" fontFamily={FONT} onSubmit={(event) => event.preventDefault()}>
+        <StickIt.Field label="Email" type="email" placeholder="you@mail.com" />
+        <StickIt.Field label="Password" type="password" placeholder="password" />
+        <StickIt.Button type="submit">Log in</StickIt.Button>
+      </StickIt>
+    ),
+  },
+]
+
+const App = () => {
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText("npm install cozy-stickit")
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="wrap">
+        <nav className="nav">
+          <span className="name">cozy-stickit</span>
+          <ul>
+            <li><a href="#playground">Playground</a></li>
+            <li><a href="#usage">Usage</a></li>
+            <li><a href="#props">Props</a></li>
+          </ul>
+        </nav>
+
+        <section className="hero">
+          <div>
+            <span className="tag">react component</span>
+            <h1>Sticky notes that look <span>drawn by hand.</span></h1>
+            <p className="lead">A cozy note you can round, tilt, fill with an image or turn into a login card. Hand-drawn borders come from RoughJS.</p>
+            <div className="install">
+              <code>npm install cozy-stickit</code>
+              <button onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+            </div>
+          </div>
+
+          <div className="notes">
+            <StickIt title="Draw" icon="✏️" tilt={-6} color="#ffd9e2" fontFamily={FONT} style={{ position: "absolute", left: 0, top: 10 }}>sketch an idea</StickIt>
+            <StickIt title="Cover" image={DEMO} imageMode="cover" height={220} width={230} valign="end" textColor="#fff" tilt={5} fontFamily={FONT} style={{ position: "absolute", right: 0, top: 0 }}>images fill it</StickIt>
+            <StickIt title="Round" align="center" valign="center" height={170} radius={40} tilt={2} color="#d2e4fb" fontFamily={FONT} style={{ position: "absolute", left: "28%", bottom: 0 }}>very round</StickIt>
+          </div>
+        </section>
+
+        <section id="playground" className="section">
+          <h2><small>01</small>Customize it</h2>
+          <StickItPlayground fontFamily={FONT} />
+        </section>
+
+        <section id="usage" className="section">
+          <h2><small>02</small>Usage</h2>
+          <div className="usage">
+            {samples.map((sample, index) => (
+              <div key={sample.title} className={`sample ${index % 2 ? "flip" : ""}`}>
+                <div>
+                  <h3>{sample.title}</h3>
+                  <p>{sample.text}</p>
+                  <pre>{`import StickIt from "cozy-stickit"\n\n${sample.code}`}</pre>
+                </div>
+                <div className="stage">{sample.note}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="props" className="section">
+          <h2><small>03</small>Props</h2>
+          <div className="table">
+            <table>
+              <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+              <tbody>
+                {props.map(([name, type, fallback, text]) => (
+                  <tr key={name}><td><code>{name}</code></td><td>{type}</td><td>{fallback}</td><td>{text}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <footer>cozy-stickit - MIT licensed</footer>
+    </>
+  )
+}
+
+export default App
