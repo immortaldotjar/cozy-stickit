@@ -29,7 +29,10 @@ const props = [
   ["roughness", "number", "1.2", "How shaky the hand-drawn border is, 0 for clean"],
   ["bowing", "number", "1", "How much the border lines bow"],
   ["seed", "number", "7", "Keeps the hand-drawn shape the same between renders"],
-  ["tape / tapeColor", "boolean / string", "true / blue", "Show the tape when title is set, and its color"],
+  ["border", "sketch | clean | dashed | dotted | double | scribble | stitched | none", '"sketch"', "Style of the hand-drawn border"],
+  ["tapeStyle", "tape | washi | dots | zigzag | pin | none", '"tape"', "What holds the note. The title sits on the tape styles and above the note for pin and none"],
+  ["tape", "boolean", "true", "Set false to remove the tape or pin"],
+  ["tapeColor", "string", "depends on style", "Color of the tape or pin"],
   ["image", "string", "none", "Image source"],
   ["imageMode", "inset | cover", '"inset"', "inset stays inside the rounded note, cover fills it"],
   ["imageFit", "cover | contain", '"cover"', "How an inset image fits its box"],
@@ -37,6 +40,10 @@ const props = [
   ["imageOverlay", "string", "rgba(0,0,0,0.3)", "Tint over a cover image so text stays readable"],
   ["shadow", "boolean", "true", "Drop shadow"],
 ]
+
+const borders = ["sketch", "clean", "dashed", "dotted", "double", "scribble", "stitched", "none"]
+const tapes = ["tape", "washi", "dots", "zigzag", "pin", "none"]
+const COLORS = ["#fff3b0", "#ffd9e2", "#cdeedb", "#d2e4fb", "#e2d8fa", "#ffd9bf"]
 
 const samples = [
   {
@@ -86,6 +93,7 @@ const App = () => {
           <ul>
             <li><a href="#playground">Playground</a></li>
             <li><a href="#usage">Usage</a></li>
+            <li><a href="#styles">Styles</a></li>
             <li><a href="#props">Props</a></li>
           </ul>
         </nav>
@@ -129,8 +137,29 @@ const App = () => {
           </div>
         </section>
 
+        <section id="styles" className="section">
+          <h2><small>03</small>Borders and tapes</h2>
+          <p className="lead">Pick a border with <code>border</code> and what holds the note with <code>tapeStyle</code>.</p>
+          <h3 className="sub">border</h3>
+          <div className="gallery">
+            {borders.map((name, index) => (
+              <StickIt key={name} border={name} tapeStyle="none" title={name} width={190} height={130} fold={name === "double" || name === "stitched" ? 0 : 24} align="center" valign="center" tilt={index % 2 ? 1.5 : -1.5} color={COLORS[index % COLORS.length]} fontFamily={FONT}>
+                {name}
+              </StickIt>
+            ))}
+          </div>
+          <h3 className="sub">tapeStyle</h3>
+          <div className="gallery">
+            {tapes.map((name, index) => (
+              <StickIt key={name} tapeStyle={name} title={name} width={190} height={130} align="center" valign="center" tilt={index % 2 ? 1.5 : -1.5} color={COLORS[(index + 2) % COLORS.length]} fontFamily={FONT}>
+                {name}
+              </StickIt>
+            ))}
+          </div>
+        </section>
+
         <section id="props" className="section">
-          <h2><small>03</small>Props</h2>
+          <h2><small>04</small>Props</h2>
           <div className="table">
             <table>
               <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>

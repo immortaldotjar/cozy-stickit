@@ -1,7 +1,7 @@
 import { defineConfig } from "tsup"
 
 export default defineConfig({
-  entry: ["src/index.jsx"],
+  entry: { index: "src/index.jsx", playground: "src/Playground.jsx" },
   format: ["esm", "cjs"],
   outDir: "dist",
   clean: true,

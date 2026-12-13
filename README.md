@@ -60,6 +60,30 @@ import StickIt from "cozy-stickit"
 
 Children can be any element, so it also works as a modal, a profile card or a form.
 
+## Playground
+
+A live editor you can drop into any React app. Change every option in the browser, see the note update and copy the code.
+
+```jsx
+import StickItPlayground from "cozy-stickit/playground"
+
+const Preview = () => <StickItPlayground />
+```
+
+Render it on a page of your own site (for example `/stickit`) so your users can try the note, the image card and the auth card before using them.
+
+## Website
+
+`site/` is a small website with the playground, usage examples and the props table.
+
+```bash
+npm install
+npm run site:dev
+npm run site:build
+```
+
+Deploy `site/dist` to any static host. On Render, use the build command `npm install && npm run site:build` and the publish directory `site/dist`.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -86,8 +110,10 @@ Children can be any element, so it also works as a modal, a profile card or a fo
 | roughness | number | 1.2 | How shaky the hand-drawn border is, 0 for clean |
 | bowing | number | 1 | How much the border lines bow |
 | seed | number | 7 | Keeps the hand-drawn shape the same between renders |
-| tape | boolean | true | Show the tape when `title` is set |
-| tapeColor | string | translucent blue | Tape color |
+| border | string | "sketch" | `sketch`, `clean`, `dashed`, `dotted`, `double`, `scribble`, `stitched` or `none` |
+| tapeStyle | string | "tape" | `tape`, `washi`, `dots`, `zigzag`, `pin` or `none`. The title sits on the tape styles and above the note for `pin` and `none` |
+| tape | boolean | true | Set false to remove the tape or pin |
+| tapeColor | string | depends on style | Color of the tape or pin |
 | image | string | none | Image source |
 | imageAlt | string | "" | Alt text for the image |
 | imageMode | "inset" or "cover" | "inset" | `inset` keeps the image inside the note with rounded corners, `cover` fills the whole note |

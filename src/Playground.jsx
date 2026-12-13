@@ -20,7 +20,8 @@ const DEFAULTS = {
   bowing: 1,
   strokeWidth: 2.5,
   seed: 7,
-  tape: true,
+  border: "sketch",
+  tapeStyle: "tape",
   shadow: true,
   imageMode: "inset",
   imageFit: "cover",
@@ -96,7 +97,8 @@ const toCode = (mode, config) => {
   add("bowing", config.bowing, 1)
   add("strokeWidth", config.strokeWidth, 2.5)
   add("seed", config.seed, 7)
-  if (!config.tape) props.push("tape={false}")
+  add("border", config.border, "sketch")
+  add("tapeStyle", config.tapeStyle, "tape")
   if (!config.shadow) props.push("shadow={false}")
   if (mode === "image") {
     props.push(`image="${config.image || "/your-image.jpg"}"`)
@@ -112,7 +114,7 @@ const toCode = (mode, config) => {
   return `import StickIt from "cozy-stickit"\n\n${head}\n${body}\n</StickIt>`
 }
 
-const StickItPlayground = () => {
+const StickItPlayground = ({ fontFamily = "inherit" }) => {
   const [mode, setMode] = useState("note")
   const [config, setConfig] = useState(DEFAULTS)
   const [copied, setCopied] = useState(false)
@@ -152,8 +154,10 @@ const StickItPlayground = () => {
     bowing: config.bowing,
     strokeWidth: config.strokeWidth,
     seed: config.seed,
-    tape: config.tape,
+    border: config.border,
+    tapeStyle: config.tapeStyle,
     shadow: config.shadow,
+    fontFamily,
   }
 
   const imageProps = mode === "image"
@@ -208,7 +212,8 @@ const StickItPlayground = () => {
           </>
         )}
 
-        <Toggle label="Tape" value={config.tape} onChange={set("tape")} />
+        <Select label="Border style" value={config.border} onChange={set("border")} options={["sketch", "clean", "dashed", "dotted", "double", "scribble", "stitched", "none"]} />
+        <Select label="Tape style" value={config.tapeStyle} onChange={set("tapeStyle")} options={["tape", "washi", "dots", "zigzag", "pin", "none"]} />
         <Toggle label="Shadow" value={config.shadow} onChange={set("shadow")} />
 
         <div style={{ display: "flex", gap: 8 }}>

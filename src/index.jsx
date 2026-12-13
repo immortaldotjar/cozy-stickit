@@ -5,6 +5,13 @@ const COLORS = ["#ffd9e2", "#fff3b0", "#cdeedb", "#d2e4fb", "#e2d8fa", "#ffd9bf"
 const TILTS = [-3, -2, -1, 1, 2, 3]
 const INSET = 4
 const FLEX = { start: "flex-start", center: "center", end: "flex-end" }
+const TAPE_COLORS = {
+  tape: "rgba(219, 231, 245, 0.7)",
+  washi: "rgba(255, 182, 193, 0.9)",
+  dots: "rgba(186, 230, 200, 0.95)",
+  zigzag: "rgba(255, 230, 150, 0.9)",
+}
+const ZIGZAG = "polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%)"
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
@@ -29,7 +36,7 @@ const Rough = ({
   roughness = 1.2,
   bowing = 1,
   seed = 7,
-  dashed = false,
+  borderStyle = "sketch",
   radius = 14,
   fold = 0,
   children,
@@ -54,12 +61,34 @@ const Rough = ({
   const d = w > 0 ? notePath(w, h, radius, f) : ""
 
   useEffect(() => {
-    if (!w) return
-    const options = { stroke, strokeWidth, roughness, bowing, seed, fill: "none", strokeLineDash: dashed ? [12, 9] : undefined }
+    if (!w || borderStyle === "none") {
+      group.current.replaceChildren()
+      return
+    }
+
     const generator = rough.svg(group.current.ownerSVGElement)
-    group.current.replaceChildren(generator.path(d, options))
-    if (f > 0) group.current.appendChild(generator.path(flapPath(w, h, f), { ...options, strokeWidth: strokeWidth * 0.8 }))
-  }, [d, w, h, f, stroke, strokeWidth, roughness, bowing, seed, dashed])
+    const base = { stroke, strokeWidth, roughness, bowing, seed, fill: "none" }
+    const line = (path, options) => generator.path(path, { ...base, ...options })
+    const inner = (gap, options) => {
+      const shape = line(notePath(w - gap * 2, h - gap * 2, Math.max(radius - gap, 0), f > 0 ? Math.max(f - gap, 0) : 0), options)
+      shape.setAttribute("transform", `translate(${gap} ${gap})`)
+      return shape
+    }
+
+    const shapes = {
+      sketch: () => [line(d)],
+      clean: () => [line(d, { roughness: 0, bowing: 0 })],
+      dashed: () => [line(d, { strokeLineDash: [12, 9] })],
+      dotted: () => [line(d, { strokeLineDash: [1, 10], strokeWidth: strokeWidth + 1.5, roughness: roughness / 2 })],
+      double: () => [line(d), inner(7, { strokeWidth: strokeWidth * 0.6 })],
+      scribble: () => [line(d, { roughness: roughness * 1.6 }), line(d, { roughness: roughness * 1.6, seed: seed + 1, strokeWidth: strokeWidth * 0.7 }), line(d, { roughness: roughness * 1.6, seed: seed + 2, strokeWidth: strokeWidth * 0.5 })],
+      stitched: () => [line(d, { roughness: 0, bowing: 0, strokeWidth: strokeWidth * 0.7 }), inner(8, { roughness: 0, bowing: 0, strokeWidth: strokeWidth * 0.7, strokeLineDash: [8, 6] })],
+    }
+
+    group.current.setAttribute("stroke-linecap", borderStyle === "dotted" ? "round" : "butt")
+    group.current.replaceChildren(...(shapes[borderStyle] ?? shapes.sketch)())
+    if (f > 0) group.current.appendChild(generator.path(flapPath(w, h, f), { ...base, strokeWidth: strokeWidth * 0.8, roughness: borderStyle === "clean" || borderStyle === "stitched" ? 0 : roughness }))
+  }, [d, w, h, f, radius, stroke, strokeWidth, roughness, bowing, seed, borderStyle])
 
   return (
     <Tag ref={box} style={{ position: "relative", isolation: "isolate", ...style }} {...rest}>
@@ -150,8 +179,10 @@ const StickIt = ({
   roughness = 1.2,
   bowing = 1,
   seed = 7,
+  border = "sketch",
   tape = true,
-  tapeColor = "rgba(219, 231, 245, 0.7)",
+  tapeStyle = "tape",
+  tapeColor,
   image,
   imageAlt = "",
   imageMode = "inset",
@@ -172,7 +203,11 @@ const StickIt = ({
 
   const noteColor = color ?? look.color
   const noteTilt = tilt ?? look.tilt
-  const hasTape = tape && title
+  const style_ = tape ? tapeStyle : "none"
+  const onTape = title && ["tape", "washi", "dots", "zigzag"].includes(style_)
+  const heading = title && !onTape
+  const pid = useId()
+  const colorOfTape = tapeColor ?? TAPE_COLORS[style_]
   const cover = image && imageMode === "cover"
   const inset = image && imageMode !== "cover"
 
@@ -202,6 +237,7 @@ const StickIt = ({
       seed={seed}
       radius={radius}
       fold={fold}
+      borderStyle={border}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -216,15 +252,38 @@ const StickIt = ({
       }}
       {...rest}
     >
-      {hasTape && (
+      {onTape && style_ === "zigzag" && (
+        <span style={{ position: "absolute", top: "-0.9rem", left: "50%", transform: "translateX(-50%) rotate(-2deg)", padding: "0.25rem 1.5rem", fontSize: "1.25rem", fontWeight: 700, whiteSpace: "nowrap", color: "#000", background: colorOfTape, clipPath: ZIGZAG }}>
+          {title}
+        </span>
+      )}
+
+      {onTape && style_ !== "zigzag" && (
         <Rough
-          fill={tapeColor}
+          fill={colorOfTape}
+          under={(w, h, d) => style_ === "tape" ? null : (
+            <>
+              <defs>
+                {style_ === "washi" ? (
+                  <pattern id={pid} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="6" height="12" fill="rgba(255, 255, 255, 0.55)" />
+                  </pattern>
+                ) : (
+                  <pattern id={pid} width="16" height="16" patternUnits="userSpaceOnUse">
+                    <circle cx="8" cy="8" r="2.5" fill="rgba(255, 255, 255, 0.8)" />
+                  </pattern>
+                )}
+              </defs>
+              <path d={d} fill={`url(#${pid})`} />
+            </>
+          )}
           radius={4}
           fold={0}
           strokeWidth={1.5}
           roughness={1}
           seed={seed + 1}
           stroke={stroke}
+          borderStyle={style_ === "tape" ? "sketch" : "none"}
           style={{
             position: "absolute",
             top: "-0.9rem",
@@ -241,6 +300,23 @@ const StickIt = ({
         </Rough>
       )}
 
+      {style_ === "pin" && (
+        <span
+          style={{
+            position: "absolute",
+            top: "-0.6rem",
+            left: "50%",
+            width: "1.25rem",
+            height: "1.25rem",
+            transform: "translateX(-50%)",
+            borderRadius: "50%",
+            background: `radial-gradient(circle at 35% 35%, #fff 0 12%, ${colorOfTape ?? "#e5484d"} 14% 100%)`,
+            boxShadow: "2px 3px 4px rgba(0, 0, 0, 0.45)",
+            zIndex: 1,
+          }}
+        />
+      )}
+
       <div
         style={{
           position: "relative",
@@ -250,7 +326,7 @@ const StickIt = ({
           gap: "0.75rem",
           boxSizing: "border-box",
           padding,
-          paddingTop: hasTape ? `calc(${typeof padding === "number" ? `${padding}px` : padding} + 0.75rem)` : padding,
+          paddingTop: onTape || style_ === "pin" ? `calc(${typeof padding === "number" ? `${padding}px` : padding} + 0.75rem)` : padding,
           textAlign: align,
           alignItems: FLEX[align],
           justifyContent: FLEX[valign],
@@ -263,6 +339,7 @@ const StickIt = ({
             style={{ display: "block", width: "100%", height: imageHeight, objectFit: imageFit, borderRadius: radius }}
           />
         )}
+        {heading && <h3 style={{ margin: 0, fontSize: "1.5rem" }}>{title}</h3>}
         {icon && <div style={{ fontSize: "1.875rem" }}>{icon}</div>}
         {typeof children === "string"
           ? <p style={{ margin: 0, fontSize: "1.125rem", lineHeight: 1.35 }}>{children}</p>
