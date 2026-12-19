@@ -38,27 +38,20 @@ import StickIt from "cozy-stickit"
 </StickIt>
 ```
 
-### Authentication card
+### Authentication card (or any form)
+
+The card is a wrapper. Put any tags inside and they take on the card's look: `p`, `h1` to `h4`, `label`, `input`, `textarea`, `select`, `button`, `a`, `hr`, lists and images. Use as many or as few as you need.
 
 ```jsx
-<StickIt
-  as="form"
-  title="Log in"
-  width={340}
-  fold={0}
-  radius={18}
-  roughness={1.8}
-  bowing={2}
-  onSubmit={handleSubmit}
-  footer={<span>New here? <a href="/signup">Sign up</a></span>}
->
-  <StickIt.Field label="Email" type="email" value={email} onChange={onEmail} />
-  <StickIt.Field label="Password" type="password" value={password} onChange={onPassword} />
-  <StickIt.Button type="submit">Log in</StickIt.Button>
+<StickIt as="form" title="Log in" width={340} fold={0} radius={18} onSubmit={handleSubmit}>
+  <label>Email<input type="email" value={email} onChange={onEmail} /></label>
+  <label>Password<input type="password" value={password} onChange={onPassword} /></label>
+  <button type="submit">Log in</button>
+  <p>New here? <a href="/signup">Sign up</a></p>
 </StickIt>
 ```
 
-Children can be any element, so it also works as a modal, a profile card or a form.
+The styling is scoped to each card and uses the card's text color, note color, border color and roundness. Your own `style` on a tag always wins, and a more specific selector (two classes, or `!important`) can override the rest. Set `themed={false}` to turn the automatic styling off. `StickIt.Field` and `StickIt.Button` still work if you prefer them.
 
 ## Playground
 
@@ -121,6 +114,7 @@ Deploy `site/dist` to any static host. On Render, use the build command `npm ins
 | imageHeight | number or string | 140 | Height of an inset image |
 | imageOverlay | string | rgba(0,0,0,0.3) | Tint over a `cover` image so text stays readable |
 | shadow | boolean | true | Drop shadow |
+| themed | boolean | true | Style the tags inside the note to match it. Set false to style them yourself |
 | className, style | | | Extra class or style on the outer element |
 
 Any other props (`onSubmit`, `id`, `aria-*`) go to the root element.

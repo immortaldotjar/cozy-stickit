@@ -108,13 +108,13 @@ const toCode = (mode, config) => {
 
   const head = props.length ? `<StickIt\n  ${props.join("\n  ")}\n>` : "<StickIt>"
   const body = mode === "auth"
-    ? '  <StickIt.Field label="Email" type="email" />\n  <StickIt.Field label="Password" type="password" />\n  <StickIt.Button type="submit">Log in</StickIt.Button>'
+    ? '  <label>Email<input type="email" /></label>\n  <label>Password<input type="password" /></label>\n  <button type="submit">Log in</button>\n  <p>New here? <a href="/signup">Sign up</a></p>'
     : `  ${config.text}`
 
   return `import StickIt from "cozy-stickit"\n\n${head}\n${body}\n</StickIt>`
 }
 
-const StickItPlayground = ({ fontFamily = "inherit" }) => {
+const StickItPlayground = ({ fontFamily = "inherit", demoImage = DEMO_IMAGE }) => {
   const [mode, setMode] = useState("note")
   const [config, setConfig] = useState(DEFAULTS)
   const [copied, setCopied] = useState(false)
@@ -161,7 +161,7 @@ const StickItPlayground = ({ fontFamily = "inherit" }) => {
   }
 
   const imageProps = mode === "image"
-    ? { image: config.image || DEMO_IMAGE, imageMode: config.imageMode, imageFit: config.imageFit, imageHeight: config.imageHeight, textColor: config.imageMode === "cover" ? "#fff" : undefined }
+    ? { image: config.image || demoImage, imageMode: config.imageMode, imageFit: config.imageFit, imageHeight: config.imageHeight, textColor: config.imageMode === "cover" ? "#fff" : undefined }
     : {}
 
   return (
@@ -225,10 +225,11 @@ const StickItPlayground = ({ fontFamily = "inherit" }) => {
       <div style={ui.stage}>
         <div style={ui.board}>
           {mode === "auth" ? (
-            <StickIt as="form" onSubmit={(event) => event.preventDefault()} footer={<span>New here? <a href="#signup" onClick={(event) => event.preventDefault()}>Sign up</a></span>} {...noteProps}>
-              <StickIt.Field label="Email" type="email" placeholder="you@mail.com" />
-              <StickIt.Field label="Password" type="password" placeholder="password" />
-              <StickIt.Button type="submit">Log in</StickIt.Button>
+            <StickIt as="form" onSubmit={(event) => event.preventDefault()} {...noteProps}>
+              <label>Email<input type="email" placeholder="you@mail.com" /></label>
+              <label>Password<input type="password" placeholder="password" /></label>
+              <button type="submit">Log in</button>
+              <p>New here? <a href="#signup" onClick={(event) => event.preventDefault()}>Sign up</a></p>
             </StickIt>
           ) : (
             <StickIt {...noteProps} {...imageProps}>{config.text}</StickIt>

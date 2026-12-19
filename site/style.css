@@ -57,7 +57,7 @@ code { font-family: ui-monospace, monospace; font-size: 0.95rem; color: var(--ac
 .usage { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
 .sample { display: grid; gap: 1.5rem; align-items: center; grid-template-columns: minmax(0, 1fr); }
 .sample h3 { margin: 0 0 0.75rem; font-size: 1.8rem; font-weight: 400; }
-.sample p { margin: 0 0 1rem; color: rgba(244, 241, 232, 0.75); }
+.sample > div:first-child > p { margin: 0 0 1rem; color: rgba(244, 241, 232, 0.75); }
 .sample .stage { display: flex; justify-content: center; padding: 2rem 0; }
 pre { margin: 0; padding: 1rem; background: var(--panel); border-radius: 10px; overflow: auto; font-size: 0.85rem; line-height: 1.5; font-family: ui-monospace, monospace; }
 

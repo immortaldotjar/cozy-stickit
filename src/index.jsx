@@ -13,6 +13,37 @@ const TAPE_COLORS = {
 }
 const ZIGZAG = "polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%)"
 
+const HAND_DRAWN = "255px 15px 225px 15px / 15px 225px 15px 255px"
+
+const themeCss = (scope) => {
+  const w = (selector) => `[data-stickit="${scope}"] :where(${selector})`
+  return [
+    `${w("p, small, span")}{margin:0}`,
+    `${w("label, input, textarea, select, button, hr")}{align-self:stretch}`,
+    `${w("p")}{font-size:1.125rem;line-height:1.35}`,
+    `${w("small")}{opacity:.8}`,
+    `${w("h1, h2, h3, h4")}{margin:0;line-height:1.1}`,
+    `${w("h1")}{font-size:1.9rem}${w("h2")}{font-size:1.6rem}${w("h3")}{font-size:1.4rem}${w("h4")}{font-size:1.2rem}`,
+    `${w("label")}{display:flex;flex-direction:column;gap:.25rem;font-size:1rem;opacity:.85}`,
+    `${w("label:has(> input[type=checkbox]), label:has(> input[type=radio])")}{flex-direction:row;align-items:center;gap:.5rem}`,
+    `${w("input, textarea, select")}{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:none;border-bottom:2px dashed currentColor;border-radius:0;outline:none;padding:.25rem 0;font:inherit;font-size:1.25rem}`,
+    `${w("input:focus, textarea:focus, select:focus")}{border-bottom-style:solid}`,
+    `${w("input::placeholder, textarea::placeholder")}{color:inherit;opacity:.45}`,
+    `${w("input[type=checkbox], input[type=radio]")}{width:auto;accent-color:currentColor}`,
+    `${w("textarea")}{min-height:5rem;resize:vertical}`,
+    `${w("select option")}{color:#171717}`,
+    `${w("button")}{width:100%;box-sizing:border-box;padding:.6rem 1.25rem;font:inherit;font-size:1.25rem;cursor:pointer;color:var(--stickit-paper);background:var(--stickit-ink);border:2px solid var(--stickit-stroke);border-radius:${HAND_DRAWN}}`,
+    `${w("button:hover")}{opacity:.85}`,
+    `${w("button:disabled")}{opacity:.5;cursor:not-allowed}`,
+    `${w("a")}{color:inherit;font-weight:700;text-decoration:underline wavy;text-underline-offset:4px}`,
+    `${w("a:hover")}{opacity:.75}`,
+    `${w("hr")}{width:100%;margin:0;border:none;border-top:2px dashed currentColor;opacity:.4}`,
+    `${w("ul, ol")}{margin:0;padding-left:1.25rem;font-size:1.125rem}`,
+    `${w("img")}{max-width:100%;border-radius:var(--stickit-radius)}`,
+    `${w("code, kbd")}{font-family:ui-monospace,monospace;font-size:.9em}`,
+  ].join("")
+}
+
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
 const notePath = (w, h, radius, fold) => {
@@ -190,12 +221,14 @@ const StickIt = ({
   imageHeight = 140,
   imageOverlay = "rgba(0, 0, 0, 0.3)",
   shadow = true,
+  themed = true,
   className,
   style,
   ...rest
 }) => {
   const [look, setLook] = useState({ color: colors[0], tilt: 0 })
   const clip = useId()
+  const scope = useId()
 
   useEffect(() => {
     setLook({ color: pick(colors), tilt: pick(TILTS) })
@@ -248,8 +281,13 @@ const StickIt = ({
         filter: shadow ? "drop-shadow(0 0 10px rgba(0, 0, 0, 0.5))" : undefined,
         color: textColor,
         fontFamily,
+        "--stickit-ink": textColor,
+        "--stickit-paper": noteColor,
+        "--stickit-stroke": stroke,
+        "--stickit-radius": `${Math.min(radius, 16)}px`,
         ...style,
       }}
+      data-stickit={scope}
       {...rest}
     >
       {onTape && style_ === "zigzag" && (
@@ -316,6 +354,8 @@ const StickIt = ({
           }}
         />
       )}
+
+      {themed && <style>{themeCss(scope)}</style>}
 
       <div
         style={{
